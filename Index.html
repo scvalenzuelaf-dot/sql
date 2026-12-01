@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agua Viva - Plataforma Integral de Gasfitería</title>
+    <style>
+        :root {
+            --primary: #0284c7;
+            --primary-dark: #0369a1;
+            --secondary: #0f172a;
+            --accent: #06b6d4;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --success: #16a34a;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --border: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); line-height: 1.5; }
+
+        /* Barra superior y selector de rol (MVP Demo) */
+        header {
+            background: linear-gradient(135deg, var(--secondary), var(--primary-dark));
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand { display: flex; align-items: center; gap: 0.75rem; }
+        .brand-logo {
+            background: var(--accent);
+            color: var(--secondary);
+            font-weight: 800;
+            padding: 0.4rem 0.7rem;
+            border-radius: 8px;
+            font-size: 1.1rem;
+        }
+        .brand h1 { font-size: 1.3rem; letter-spacing: 0.5px; }
+        .brand span { font-size: 0.75rem; color: #bae6fd; display: block; }
+
+        .role-switcher {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            background: rgba(255,255,255,0.1);
+            padding: 0.4rem;
+            border-radius: 10px;
+        }
+
+        .role-btn {
+            background: transparent;
+            color: #e0f2fe;
+            border: none;
+            padding: 0.45rem 0.85rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .role-btn:hover { background: rgba(255,255,255,0.15); }
+        .role-btn.active { background: white; color: var(--primary-dark); box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+
+        /* Contenedor principal */
+        main { max-width: 1200px; margin: 2rem auto; padding: 0 1.5rem; }
+
+        .view-section { display: none; animation: fadeIn 0.25s ease-in; }
+        .view-section.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--border);
+        }
+        .section-header h2 { font-size: 1.5rem; color: var(--secondary); }
+        .epic-badge {
+            background: #e0f2fe;
+            color: var(--primary-dark);
+            padding: 0.3rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        /* Grid y Tarjetas */
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; }
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .card h3 { font-size: 1.1rem; margin-bottom: 1rem; color: var(--secondary); display: flex; align-items: center; justify-content: space-between; }
+
+        .kpi-card { text-align: center; padding: 1.25rem; }
+        .kpi-card .num { font-size: 2rem; font-weight: 800; color: var(--primary); }
+        .kpi-card .label { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+
+        /* Formularios y Botones */
+        .form-group { margin-bottom: 1rem; }
+        label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem; color: var(--text); }
+        input, select, textarea {
+            width: 100%;
+            padding: 0.6rem 0.75rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            background: #f8fafc;
+        }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); background: white; }
+
+        .btn {
+            display: inline-block;
+            padding: 0.6rem 1.1rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-warning { background: var(--warning); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.8rem; }
+
+        /* Tablas */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        th, td { text-align: left; padding: 0.75rem; border-bottom: 1px solid var(--border); }
+        th { background: #f8fafc; color: var(--muted); font-weight: 700; text-transform: uppercase; font-size: 0.75rem; }
+
+        /* Badges de Estado */
+        .badge {
+            padding: 0.25rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+        .badge-pendiente { background: #fef3c7; color: #92400e; }
+        .badge-asignada { background: #e0f2fe; color: #075985; }
+        .badge-proceso { background: #dbeafe; color: #1e40af; }
+        .badge-completada { background: #dcfce7; color: #166534; }
+        .badge-critico { background: #fee2e2; color: #991b1b; }
+
+        /* Toast notificación */
+        #toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--secondary);
+            color: white;
+            padding: 0.85rem 1.25rem;
+            border-radius: 8px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 999;
+            font-size: 0.9rem;
+            border-left: 4px solid var(--accent);
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        <div class="brand-logo">AV</div>
+        <div>
+            <h1>AGUA VIVA</h1>
+            <span>Servicios Sanitarios y Gasfitería Profesional</span>
+        </div>
+    </div>
+
+    <!-- Navegación rápida por Vistas de Usuario (Épicas E0 a E7) -->
+    <nav class="role-switcher" aria-label="Selector de vista por rol">
+        <button class="role-btn active" onclick="switchView('login', this)">🔐 Login (E0)</button>
+        <button class="role-btn" onclick="switchView('cliente', this)">🏠 Cliente (E1-E3)</button>
+        <button class="role-btn" onclick="switchView('gasfiter', this)">🔧 Gasfiter (E4)</button>
+        <button class="role-btn" onclick="switchView('supervisor', this)">📋 Supervisor (E5)</button>
+        <button class="role-btn" onclick="switchView('bodeguero', this)">📦 Bodeguero (E7)</button>
+        <button class="role-btn" onclick="switchView('admin', this)">⚙️ Admin Sis (E6)</button>
+    </nav>
+</header>
+
+<main>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 0: LOGIN Y CONTROL DE ACCESO (Clase: USUARIO)                   -->
+    <!-- ===================================================================== -->
+    <section id="view-login" class="view-section active">
+        <div class="section-header">
+            <h2>Autenticación y Control de Acceso</h2>
+            <span class="epic-badge">Épica 0 • Clase: USUARIO</span>
+        </div>
+
+        <div class="grid-2">
+            <div class="card">
+                <h3>Iniciar Sesión (`Validar_Login()`)</h3>
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label>Nombre de Usuario o Correo (`Nombre_Usuario`)</label>
+                        <input type="text" id="login-user" placeholder="ej. c.munoz@aguaviva.cl" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Contraseña (`Clave`)</label>
+                        <input type="password" id="login-pass" placeholder="••••••••" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Perfil de Acceso (Simulación de Rol)</label>
+                        <select id="login-role">
+                            <option value="cliente">Cliente (Particular / Empresa)</option>
+                            <option value="gasfiter">Gasfiter en Terreno</option>
+                            <option value="supervisor">Supervisor de Operaciones</option>
+                            <option value="bodeguero">Encargado de Bodega</option>
+                            <option value="admin">Administrador del Sistema</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;">Ingresar al Sistema</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>Arquitectura de Roles del Sistema</h3>
+                <p style="font-size:0.9rem; color:var(--muted); margin-bottom:1rem;">
+                    Prototipo MVP interactivo conectado a la estructura UML de <strong>Agua Viva</strong>. Selecciona cualquier pestaña superior o inicia sesión para navegar entre los módulos:
+                </p>
+                <ul style="font-size:0.88rem; padding-left:1.2rem; display:flex; flex-direction:column; gap:0.5rem;">
+                    <li><strong>Cliente (`Cliente`):</strong> Catálogo web, cálculo de tarifa por comuna, agendamiento (`agendar_cita()`) y seguimiento.</li>
+                    <li><strong>Gasfiter (`Gasfiter`):</strong> Recepción de orden (`Confirmar_Recepcion()`), diagnóstico y cierre (`Registrar_Termino()`).</li>
+                    <li><strong>Supervisor (`Supervisor`):</strong> Monitoreo operativo, asignación (`Asignar_Servicio()`) y validación (`Autorizar_Servicio()`).</li>
+                    <li><strong>Bodeguero (`Bodeguero`):</strong> Control de stock (`Consultar_Stock()`), alertas críticas y despacho (`Despachar_Producto()`).</li>
+                    <li><strong>Admin (`Admin_Sis`):</strong> Gestión de personal (`Crear_Usuarios()`), zonas y reportes ejecutivos.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 1: PORTAL CLIENTE (Clases: Cliente, Servicio, Agenda)           -->
+    <!-- ===================================================================== -->
+    <section id="view-cliente" class="view-section">
+        <div class="section-header">
+            <h2>Portal Cliente: Catálogo y Agendamiento</h2>
+            <span class="epic-badge">Épicas E1, E2, E3 • Clases: Cliente, Servicio, Agenda</span>
+        </div>
+
+        <!-- Catálogo de servicios -->
+        <div class="grid-3" style="margin-bottom:1.5rem;">
+            <div class="card">
+                <h3>Destape Alcantarillado <span class="badge badge-asignada">90 min</span></h3>
+                <p style="font-size:0.85rem; color:var(--muted); margin-bottom:0.75rem;">Destape mecánico e hidrojet de cámaras, ductos y desagües domiciliarios o comerciales.</p>
+                <strong style="color:var(--primary); font-size:1.1rem;">Base: $35.000 CLP</strong>
+            </div>
+            <div class="card">
+                <h3>Detección de Fugas <span class="badge badge-asignada">120 min</span></h3>
+                <p style="font-size:0.85rem; color:var(--muted); margin-bottom:0.75rem;">Ubicación acústica no invasiva y reparación de cañerías de cobre, PPR o PVC.</p>
+                <strong style="color:var(--primary); font-size:1.1rem;">Base: $45.000 CLP</strong>
+            </div>
+            <div class="card">
+                <h3>Mantención Calefont <span class="badge badge-asignada">60 min</span></h3>
+                <p style="font-size:0.85rem; color:var(--muted); margin-bottom:0.75rem;">Limpieza de quemadores, revisión de membrana, serpentín y certificación de tiro.</p>
+                <strong style="color:var(--primary); font-size:1.1rem;">Base: $28.000 CLP</strong>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <!-- Formulario Solicitar Servicio -->
+            <div class="card">
+                <h3>Solicitar Servicio (`Solicitar_Servicio()`)</h3>
+                <form onsubmit="crearOrdenCliente(event)">
+                    <div class="form-group">
+                        <label>Tipo de Cliente (`Tipo_cliente`)</label>
+                        <select id="cli-tipo">
+                            <option value="Particular">Particular</option>
+                            <option value="Empresa">Empresa / Condominio</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Nombre Completo / Razón Social (`nombres`)</label>
+                        <input type="text" id="cli-nombre" value="Camila Soto" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Comuna / Zona de Cobertura</label>
+                        <select id="cli-zona" onchange="recalcularTotal()">
+                            <option value="0" data-comuna="Maipú">Maipú (Sin recargo traslado)</option>
+                            <option value="2500" data-comuna="Santiago Centro">Santiago Centro (+$2.500)</option>
+                            <option value="3500" data-comuna="Providencia">Providencia (+$3.500)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Dirección Exacta (`direccion`)</label>
+                        <input type="text" id="cli-dir" placeholder="Av. Pajaritos 1420, Maipú" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Servicio Requerido</label>
+                        <select id="cli-servicio" onchange="recalcularTotal()">
+                            <option value="35000" data-nombre="Destape Alcantarillado">Destape Alcantarillado ($35.000)</option>
+                            <option value="45000" data-nombre="Detección de Fugas">Detección de Fugas ($45.000)</option>
+                            <option value="28000" data-nombre="Mantención Calefont">Mantención Calefont ($28.000)</option>
+                        </select>
+                    </div>
+                    <div class="grid-2" style="gap:0.75rem;">
+                        <div class="form-group">
+                            <label>Fecha Programada (`fecha`)</label>
+                            <input type="date" id="cli-fecha" value="2026-12-02" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Bloque Horario (`hora_inicio`)</label>
+                            <select id="cli-bloque">
+                                <option>09:00 - 11:00</option>
+                                <option>11:30 - 13:30</option>
+                                <option>15:00 - 17:00</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="background:#f0f9ff; padding:0.75rem; border-radius:8px; margin-bottom:1rem; display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:0.85rem; font-weight:600;">Monto Total Estimado (`Monto_total`):</span>
+                        <strong id="cli-total" style="font-size:1.15rem; color:var(--primary-dark);">$35.000</strong>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;">Confirmar y Agendar Cita</button>
+                </form>
+            </div>
+
+            <!-- Mis Solicitudes -->
+            <div class="card">
+                <h3>Mis Órdenes y Estado (`Consultar_Estado()`)</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Servicio</th>
+                                <th>Fecha / Bloque</th>
+                                <th>Total</th>
+                                <th>Estado</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-cliente-ordenes"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 2: WEB-APP GASFITER (Clase: Gasfiter)                           -->
+    <!-- ===================================================================== -->
+    <section id="view-gasfiter" class="view-section">
+        <div class="section-header">
+            <h2>Web-App Gasfiter: Órdenes en Terreno</h2>
+            <span class="epic-badge">Épica E4 • Clase: Gasfiter (Id_Gasfiter: G-104)</span>
+        </div>
+
+        <div class="card" style="margin-bottom:1.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+            <div>
+                <strong>Técnico:</strong> Juan Pérez (Especialidad: Redes Sanitarias y Gas)
+                <div style="font-size:0.82rem; color:var(--muted);">Modo Sincronización: En línea (Caché local listo para modo sin conexión)</div>
+            </div>
+            <div>
+                <label style="display:inline; margin-right:0.5rem;">Disponibilidad:</label>
+                <select id="gasfiter-status" style="width:auto;" onchange="showToast('Estado técnico actualizado a: ' + this.value)">
+                    <option value="En línea">🟢 En línea</option>
+                    <option value="Ocupado">🟡 En servicio</option>
+                    <option value="Offline">🔴 Offline</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Órdenes de Trabajo Asignadas (`Ver_Orden_Trabajo()`)</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Orden</th>
+                            <th>Cliente / Dirección</th>
+                            <th>Servicio</th>
+                            <th>Horario</th>
+                            <th>Estado Actual</th>
+                            <th>Operaciones de Terreno</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-gasfiter-ordenes"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 3: PANEL SUPERVISOR (Clase: Supervisor)                         -->
+    <!-- ===================================================================== -->
+    <section id="view-supervisor" class="view-section">
+        <div class="section-header">
+            <h2>Panel Supervisor: Monitoreo y Asignación</h2>
+            <span class="epic-badge">Épica E5 • Clase: Supervisor (Id_supervisor: S-02)</span>
+        </div>
+
+        <div class="grid-4">
+            <div class="card kpi-card"><div class="num" id="kpi-pendientes">1</div><div class="label">Pendientes Asignación</div></div>
+            <div class="card kpi-card"><div class="num" id="kpi-proceso">2</div><div class="label">En Ejecución</div></div>
+            <div class="card kpi-card"><div class="num" id="kpi-completadas">1</div><div class="label">Completadas Hoy</div></div>
+            <div class="card kpi-card"><div class="num">3</div><div class="label">Gasfiters Activos</div></div>
+        </div>
+
+        <div class="card">
+            <h3>Control Operativo (`Asignar_Servicio()` / `Autorizar_Servicio()`)</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Orden</th>
+                            <th>Cliente</th>
+                            <th>Comuna</th>
+                            <th>Servicio</th>
+                            <th>Gasfiter Asignado</th>
+                            <th>Estado</th>
+                            <th>Gestión Supervisor</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-supervisor-ordenes"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 4: WEB BODEGUERO (Clases: Bodeguero, Bodega, Producto)          -->
+    <!-- ===================================================================== -->
+    <section id="view-bodeguero" class="view-section">
+        <div class="section-header">
+            <h2>Gestión de Bodega e Inventario</h2>
+            <span class="epic-badge">Épica E7 • Clases: Bodeguero, Bodega, Producto</span>
+        </div>
+
+        <div class="grid-2">
+            <!-- Stock actual -->
+            <div class="card">
+                <h3>Inventario Central (`Consultar_Stock()`)</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>SKU</th>
+                                <th>Producto (`Nombre`)</th>
+                                <th>Tipo</th>
+                                <th>Stock</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-bodega-stock"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Despacho de materiales -->
+            <div class="card">
+                <h3>Despachar a Orden / Técnico (`Despachar_Producto()`)</h3>
+                <form onsubmit="despacharMaterial(event)">
+                    <div class="form-group">
+                        <label>Orden de Trabajo Asociada</label>
+                        <select id="bod-orden">
+                            <option value="OT-1001">OT-1001 - Camila Soto</option>
+                            <option value="OT-1002">OT-1002 - Constructora Andes</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Producto / Insumo (`Id_producto`)</label>
+                        <select id="bod-producto"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Cantidad a Despachar</label>
+                        <input type="number" id="bod-cantidad" min="1" value="1" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;">Registrar Salida de Bodega</button>
+                </form>
+
+                <hr style="margin:1.25rem 0; border:none; border-top:1px solid var(--border);">
+                <h4 style="font-size:0.9rem; margin-bottom:0.5rem;">Últimos Movimientos Registrados</h4>
+                <ul id="lista-movimientos" style="font-size:0.82rem; color:var(--muted); padding-left:1.1rem;">
+                    <li>Despacho: 2x Copla PVC 110mm → OT-1002 (Gasfiter: J. Pérez)</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 5: ADMINISTRADOR DEL SISTEMA (Clase: Admin_Sis, PERSONAL)       -->
+    <!-- ===================================================================== -->
+    <section id="view-admin" class="view-section">
+        <div class="section-header">
+            <h2>Administración del Sistema y Personal</h2>
+            <span class="epic-badge">Épica E6 • Clases: Admin_Sis, PERSONAL</span>
+        </div>
+
+        <div class="grid-2">
+            <div class="card">
+                <h3>Registrar Personal (`Crear_Usuarios()`)</h3>
+                <form onsubmit="crearPersonal(event)">
+                    <div class="grid-2" style="gap:0.75rem;">
+                        <div class="form-group">
+                            <label>RUT (`Rut` - `dv_rut`)</label>
+                            <input type="text" id="adm-rut" placeholder="18.456.789-2" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Rol / Área (`Area`)</label>
+                            <select id="adm-rol">
+                                <option value="Gasfiter">Gasfiter</option>
+                                <option value="Supervisor">Supervisor</option>
+                                <option value="Bodeguero">Bodeguero</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Nombres y Apellidos (`nombres`, `ap_Paterno`)</label>
+                        <input type="text" id="adm-nombre" placeholder="Rodrigo Muñoz Tapia" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Correo Corporativo (`Correo`)</label>
+                        <input type="email" id="adm-correo" placeholder="r.munoz@aguaviva.cl" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;">Crear Usuario en Sistema</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>Dotación Activa (`PERSONAL`)</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>RUT</th>
+                                <th>Nombre Completo</th>
+                                <th>Área / Rol</th>
+                                <th>Correo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-admin-personal"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<div id="toast"></div>
+
+<script>
+    // =========================================================================
+    // DATOS SIMULADOS EN MEMORIA (Basados en Diagrama de Clases y BD Oracle)
+    // =========================================================================
+    let ordenes = [
+        { id: 'OT-1001', cliente: 'Camila Soto', tipo: 'Particular', comuna: 'Maipú', direccion: 'Av. Pajaritos 1420', servicio: 'Mantención Calefont', fecha: '2026-12-01', bloque: '09:00 - 11:00', gasfiter: 'Juan Pérez', estado: 'En Proceso', total: 28000 },
+        { id: 'OT-1002', cliente: 'Constructora Andes', tipo: 'Empresa', comuna: 'Providencia', direccion: 'Av. Providencia 2150', servicio: 'Detección de Fugas', fecha: '2026-12-01', bloque: '11:30 - 13:30', gasfiter: 'Carlos Díaz', estado: 'Asignada', total: 48500 },
+        { id: 'OT-1003', cliente: 'Luis Morales', tipo: 'Particular', comuna: 'Santiago Centro', direccion: 'Alameda 890', servicio: 'Destape Alcantarillado', fecha: '2026-12-02', bloque: '15:00 - 17:00', gasfiter: 'Sin asignar', estado: 'Pendiente', total: 37500 },
+        { id: 'OT-1004', cliente: 'Edificio Plaza', tipo: 'Empresa', comuna: 'Maipú', direccion: 'Monumento 110', servicio: 'Destape Alcantarillado', fecha: '2026-11-30', bloque: '09:00 - 11:00', gasfiter: 'Juan Pérez', estado: 'Completada', total: 35000 }
+    ];
+
+    let inventario = [
+        { sku: 'REP-001', nombre: 'Membrana Calefont Junkers/Mademsa', tipo: 'Repuesto', stock: 3, minimo: 5 },
+        { sku: 'INS-014', nombre: 'Copla PVC Hidráulico 110mm', tipo: 'Insumo', stock: 24, minimo: 10 },
+        { sku: 'INS-022', nombre: 'Soldadura Plata + Pasta Fundente', tipo: 'Insumo', stock: 2, minimo: 5 },
+        { sku: 'HER-005', nombre: 'Sonda Destapadora Eléctrica 15m', tipo: 'Herramienta', stock: 4, minimo: 2 }
+    ];
+
+    let personal = [
+        { rut: '16.234.567-8', nombre: 'Juan Pérez Silva', area: 'Gasfiter', correo: 'j.perez@aguaviva.cl' },
+        { rut: '17.890.123-4', nombre: 'Carlos Díaz Rojas', area: 'Gasfiter', correo: 'c.diaz@aguaviva.cl' },
+        { rut: '15.444.333-1', nombre: 'Yanira Muñoz Castillo', area: 'Supervisor', correo: 'y.munoz@aguaviva.cl' },
+        { rut: '19.111.222-9', nombre: 'Matías Vera Gómez', area: 'Bodeguero', correo: 'm.vera@aguaviva.cl' }
+    ];
+
+    // =========================================================================
+    // NAVEGACIÓN Y NOTIFICACIONES
+    // =========================================================================
+    function switchView(viewName, btnElement) {
+        document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+        document.getElementById('view-' + viewName).classList.add('active');
+
+        document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+        if (btnElement) {
+            btnElement.classList.add('active');
+        } else {
+            const matchingBtn = Array.from(document.querySelectorAll('.role-btn')).find(b => b.getAttribute('onclick').includes(viewName));
+            if (matchingBtn) matchingBtn.classList.add('active');
+        }
+        renderAll();
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.style.display = 'block';
+        setTimeout(() => { t.style.display = 'none'; }, 3200);
+    }
+
+    function handleLogin(e) {
+        e.preventDefault();
+        const role = document.getElementById('login-role').value;
+        const user = document.getElementById('login-user').value;
+        showToast(`Validar_Login() exitoso para ${user}`);
+        switchView(role, null);
+    }
+
+    // =========================================================================
+    // LÓGICA CLIENTE (E1 - E3)
+    // =========================================================================
+    function recalcularTotal() {
+        const base = parseInt(document.getElementById('cli-servicio').value);
+        const recargo = parseInt(document.getElementById('cli-zona').value);
+        document.getElementById('cli-total').textContent = '$' + (base + recargo).toLocaleString('es-CL');
+    }
+
+    function crearOrdenCliente(e) {
+        e.preventDefault();
+        const servSelect = document.getElementById('cli-servicio');
+        const zonaSelect = document.getElementById('cli-zona');
+        const base = parseInt(servSelect.value);
+        const recargo = parseInt(zonaSelect.value);
+
+        const nuevaOrden = {
+            id: 'OT-' + (1000 + ordenes.length + 1),
+            cliente: document.getElementById('cli-nombre').value,
+            tipo: document.getElementById('cli-tipo').value,
+            comuna: zonaSelect.options[zonaSelect.selectedIndex].dataset.comuna,
+            direccion: document.getElementById('cli-dir').value,
+            servicio: servSelect.options[servSelect.selectedIndex].dataset.nombre,
+            fecha: document.getElementById('cli-fecha').value,
+            bloque: document.getElementById('cli-bloque').value,
+            gasfiter: 'Sin asignar',
+            estado: 'Pendiente',
+            total: base + recargo
+        };
+
+        ordenes.unshift(nuevaOrden);
+        renderAll();
+        showToast(`Cita agendada (${nuevaOrden.id}). Pendiente de asignación.`);
+        e.target.reset();
+        recalcularTotal();
+    }
+
+    // =========================================================================
+    // LÓGICA GASFITER Y SUPERVISOR (E4 - E5)
+    // =========================================================================
+    function cambiarEstadoOrden(id, nuevoEstado) {
+        const ot = ordenes.find(o => o.id === id);
+        if (ot) {
+            ot.estado = nuevoEstado;
+            renderAll();
+            showToast(`Orden ${id} actualizada a: ${nuevoEstado}`);
+        }
+    }
+
+    function asignarGasfiter(id, nombreGasfiter) {
+        const ot = ordenes.find(o => o.id === id);
+        if (ot) {
+            ot.gasfiter = nombreGasfiter;
+            if (ot.estado === 'Pendiente') ot.estado = 'Asignada';
+            renderAll();
+            showToast(`Asignar_Servicio(): ${nombreGasfiter} asignado a ${id}`);
+        }
+    }
+
+    // =========================================================================
+    // LÓGICA BODEGUERO (E7)
+    // =========================================================================
+    function despacharMaterial(e) {
+        e.preventDefault();
+        const sku = document.getElementById('bod-producto').value;
+        const cant = parseInt(document.getElementById('bod-cantidad').value);
+        const ot = document.getElementById('bod-orden').value;
+        const prod = inventario.find(p => p.sku === sku);
+
+        if (prod) {
+            if (prod.stock < cant) {
+                showToast('Error: Stock insuficiente en bodega.');
+                return;
+            }
+            prod.stock -= cant;
+            const ul = document.getElementById('lista-movimientos');
+            const li = document.createElement('li');
+            li.textContent = `Despacho: ${cant}x ${prod.nombre} → ${ot}`;
+            ul.prepend(li);
+            renderAll();
+            showToast(`Despachar_Producto() registrado. Stock restante: ${prod.stock}`);
+        }
+    }
+
+    // =========================================================================
+    // LÓGICA ADMIN (E6)
+    // =========================================================================
+    function crearPersonal(e) {
+        e.preventDefault();
+        personal.push({
+            rut: document.getElementById('adm-rut').value,
+            nombre: document.getElementById('adm-nombre').value,
+            area: document.getElementById('adm-rol').value,
+            correo: document.getElementById('adm-correo').value
+        });
+        renderAll();
+        showToast('Crear_Usuarios(): Personal registrado correctamente.');
+        e.target.reset();
+    }
+
+    // =========================================================================
+    // RENDERIZADO DE TABLAS
+    // =========================================================================
+    function getBadgeClass(estado) {
+        if (estado === 'Pendiente') return 'badge-pendiente';
+        if (estado === 'Asignada') return 'badge-asignada';
+        if (estado === 'En Proceso') return 'badge-proceso';
+        return 'badge-completada';
+    }
+
+    function renderAll() {
+        // 1. Tabla Cliente
+        const tbodyCli = document.getElementById('tabla-cliente-ordenes');
+        tbodyCli.innerHTML = ordenes.map(o => `
+            <tr>
+                <td><strong>${o.id}</strong></td>
+                <td>${o.servicio}</td>
+                <td>${o.fecha}<br><small style="color:var(--muted)">${o.bloque}</small></td>
+                <td>$${o.total.toLocaleString('es-CL')}</td>
+                <td><span class="badge ${getBadgeClass(o.estado)}">${o.estado}</span></td>
+                <td>
+                    ${o.estado === 'Completada'
+                        ? `<button class="btn btn-success btn-sm" onclick="showToast('Pago Webpay y reseña registrados para ${o.id}')">Pagar / Calificar</button>`
+                        : `<small style="color:var(--muted)">Técnico: ${o.gasfiter}</small>`}
+                </td>
+            </tr>
+        `).join('');
+
+        // 2. Tabla Gasfiter
+        const tbodyGas = document.getElementById('tabla-gasfiter-ordenes');
+        tbodyGas.innerHTML = ordenes.filter(o => o.gasfiter !== 'Sin asignar').map(o => `
+            <tr>
+                <td><strong>${o.id}</strong></td>
+                <td>${o.cliente}<br><small style="color:var(--muted)">${o.direccion}, ${o.comuna}</small></td>
+                <td>${o.servicio}</td>
+                <td>${o.bloque}</td>
+                <td><span class="badge ${getBadgeClass(o.estado)}">${o.estado}</span></td>
+                <td>
+                    ${o.estado === 'Asignada' ? `<button class="btn btn-primary btn-sm" onclick="cambiarEstadoOrden('${o.id}', 'En Proceso')">Confirmar Recepción</button>` : ''}
+                    ${o.estado === 'En Proceso' ? `<button class="btn btn-success btn-sm" onclick="cambiarEstadoOrden('${o.id}', 'Completada')">Registrar Término</button>` : ''}
+                    ${o.estado === 'Completada' ? `<small style="color:var(--success); font-weight:700;">✓ Cerrada</small>` : ''}
+                </td>
+            </tr>
+        `).join('');
+
+        // 3. Tabla Supervisor + KPIs
+        document.getElementById('kpi-pendientes').textContent = ordenes.filter(o => o.estado === 'Pendiente').length;
+        document.getElementById('kpi-proceso').textContent = ordenes.filter(o => o.estado === 'Asignada' || o.estado === 'En Proceso').length;
+        document.getElementById('kpi-completadas').textContent = ordenes.filter(o => o.estado === 'Completada').length;
+
+        const tbodySup = document.getElementById('tabla-supervisor-ordenes');
+        tbodySup.innerHTML = ordenes.map(o => `
+            <tr>
+                <td><strong>${o.id}</strong></td>
+                <td>${o.cliente} (${o.tipo})</td>
+                <td>${o.comuna}</td>
+                <td>${o.servicio}</td>
+                <td>
+                    <select style="padding:0.3rem; font-size:0.82rem;" onchange="asignarGasfiter('${o.id}', this.value)">
+                        <option value="Sin asignar" ${o.gasfiter === 'Sin asignar' ? 'selected' : ''}>-- Sin asignar --</option>
+                        <option value="Juan Pérez" ${o.gasfiter === 'Juan Pérez' ? 'selected' : ''}>Juan Pérez</option>
+                        <option value="Carlos Díaz" ${o.gasfiter === 'Carlos Díaz' ? 'selected' : ''}>Carlos Díaz</option>
+                    </select>
+                </td>
+                <td><span class="badge ${getBadgeClass(o.estado)}">${o.estado}</span></td>
+                <td>
+                    ${o.estado === 'Completada'
+                        ? `<button class="btn btn-success btn-sm" onclick="showToast('Autorizar_Servicio(): Cierre validado para facturación')">Validar Cierre</button>`
+                        : `<small style="color:var(--muted)">En curso</small>`}
+                </td>
+            </tr>
+        `).join('');
+
+        // 4. Tabla Bodega
+        const tbodyBod = document.getElementById('tabla-bodega-stock');
+        const selBod = document.getElementById('bod-producto');
+        tbodyBod.innerHTML = inventario.map(p => {
+            const critico = p.stock <= p.minimo;
+            return `
+                <tr>
+                    <td><strong>${p.sku}</strong></td>
+                    <td>${p.nombre}</td>
+                    <td>${p.tipo}</td>
+                    <td><strong>${p.stock}</strong> <small style="color:var(--muted)">(mín: ${p.minimo})</small></td>
+                    <td>${critico ? '<span class="badge badge-critico">⚠️ Stock Crítico</span>' : '<span class="badge badge-completada">Normal</span>'}</td>
+                </tr>
+            `;
+        }).join('');
+
+        selBod.innerHTML = inventario.map(p => `<option value="${p.sku}">${p.sku} - ${p.nombre} (Disp: ${p.stock})</option>`).join('');
+
+        // 5. Tabla Admin
+        const tbodyAdm = document.getElementById('tabla-admin-personal');
+        tbodyAdm.innerHTML = personal.map(per => `
+            <tr>
+                <td>${per.rut}</td>
+                <td><strong>${per.nombre}</strong></td>
+                <td><span class="badge badge-asignada">${per.area}</span></td>
+                <td>${per.correo}</td>
+            </tr>
+        `).join('');
+    }
+
+    // Inicializar vistas
+    renderAll();
+</script>
+</body>
+</html>
